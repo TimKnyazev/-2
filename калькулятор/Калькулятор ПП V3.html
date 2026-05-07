@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Противопожарные преграды: огнестойкость и разрывы</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #eef2f8;
+            margin: 0;
+            padding: 24px 16px;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+            padding: 28px 32px;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin: 0 0 0.2rem 0;
+            color: #0b2b3d;
+        }
+        .sub {
+            color: #1f6392;
+            border-left: 4px solid #1f6392;
+            padding-left: 14px;
+            margin-bottom: 28px;
+            background: #e9f1f9;
+            border-radius: 0 20px 20px 0;
+        }
+        .tabs {
+            display: flex;
+            gap: 12px;
+            border-bottom: 2px solid #cbdde9;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2c6b9b;
+            cursor: pointer;
+            border-radius: 40px 40px 0 0;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            background: #1b4f72;
+            color: white;
+            border-radius: 40px;
+        }
+        .tab-pane {
+            display: none;
+            animation: fade 0.2s ease;
+        }
+        .tab-pane.active {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+            color: #1e3a5f;
+            font-size: 0.9rem;
+        }
+        select, input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            border: 1.5px solid #cbdde9;
+            background: white;
+            font-size: 0.95rem;
+        }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8fafd;
+            border-radius: 20px;
+            padding: 8px 14px;
+            margin-top: 8px;
+        }
+        .checkbox-row input {
+            width: 20px;
+            height: 20px;
+            margin: 0;
+        }
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+        }
+        .result-area {
+            background: #e9f0f9;
+            border-radius: 32px;
+            padding: 24px;
+            text-align: center;
+            margin-top: 28px;
+        }
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: white;
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 60px;
+            color: #0059b3;
+            letter-spacing: 1px;
+            border: 1px solid #bdd8f0;
+            margin-top: 8px;
+        }
+        button {
+            background: #1b4f72;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #0e3b57;
+            transform: scale(0.98);
+        }
+        .inline-hint {
+            font-size: 0.75rem;
+            color: #2c6b9b;
+            margin-top: 4px;
+        }
+        hr {
+            margin: 20px 0;
+        }
+        @media (max-width: 780px) {
+            .grid-2col { grid-template-columns: 1fr; }
+            .card { padding: 20px; }
+        }
+        .coeff-group {
+            background: #f0f5fa;
+            border-radius: 24px;
+            padding: 16px;
+            margin-top: 20px;
+        }
+        .footnote {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #4a6f8f;
+            margin-top: 24px;
+        }
+        .warning-hint {
+            color: #b34e3a;
+            background: #fff0ed;
+            border-radius: 16px;
+            padding: 6px 12px;
+            font-size: 0.7rem;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>🔥 Противопожарные преграды</h1>
+        <div class="sub">Расчёт по ФЗ-123 и СП 4.13130</div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="barrier">🚧 Противопожарные преграды</button>
+            <button class="tab-btn" data-tab="filling">🚪 Заполнение проёмов</button>
+            <button class="tab-btn" data-tab="distance">📏 Противопожарные разрывы</button>
+        </div>
+
+        <!-- Вкладка 1: преграды -->
+        <div id="barrierPane" class="tab-pane active">
+            <div class="grid-2col">
+                <div>
+                    <div class="form-group">
+                        <label>Тип противопожарной преграды</label>
+                        <select id="barrierType">
+                            <option value="wall">Противопожарные стены</option>
+                            <option value="partition">Противопожарные перегородки</option>
+                            <option value="glazedPart">Светопрозрачные перегородки (остекление ≥25%)</option>
+                            <option value="floor">Противопожарные перекрытия</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Тип противопожарной преграды (1,2,3,4)</label>
+                        <select id="barrierClass">
+                            <option value="1">1-й тип</option>
+                            <option value="2">2-й тип</option>
+                            <option value="3">3-й тип</option>
+                            <option value="4">4-й тип</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <button id="calcBarrierBtn" style="margin-top: 28px;">Рассчитать параметры преграды</button>
+                </div>
+            </div>
+            <div class="result-area" id="barrierResult">
+                <div>📋 Предел огнестойкости преграды, тип заполнения проёмов, тамбур-шлюз</div>
+                <div class="result-value" id="barrierValue">—</div>
+                <div id="barrierDetail" class="inline-hint"></div>
+            </div>
+        </div>
+
+        <!-- Вкладка 2: заполнение проёмов -->
+        <div id="fillingPane" class="tab-pane">
+            <div class="grid-2col">
+                <div>
+                    <div class="form-group">
+                        <label>Тип заполнения проёма</label>
+                        <select id="fillingType">
+                            <option value="door">Двери</option>
+                            <option value="doorGlazed">Двери с остеклением (S≥25%)</option>
+                            <option value="smokeDoor">Дымогазонепроницаемые двери</option>
+                            <option value="smokeDoorGlazed">Дымогазонепроницаемые двери с остеклением (S≥25%)</option>
+                            <option value="curtainScreen">Шторы или экраны</option>
+                            <option value="liftDoor">Двери шахт лифтов</option>
+                            <option value="window">Окна</option>
+                            <option value="curtainFire">Занавесы</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Тип заполнения проёмов (1,2,3)</label>
+                        <select id="fillingClass">
+                            <option value="1">1-й тип</option>
+                            <option value="2">2-й тип</option>
+                            <option value="3">3-й тип</option>
+                        </select>
+                    </div>
+                    <div id="liftHeightGroup" style="display: none;">
+                        <div class="form-group">
+                            <label>Высота здания (м) – для дверей шахт лифтов</label>
+                            <input type="number" id="liftHeight" value="30" step="1">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <button id="calcFillingBtn" style="margin-top: 28px;">Рассчитать предел огнестойкости заполнения</button>
+                </div>
+            </div>
+            <div class="result-area" id="fillingResult">
+                <div>📋 Предел огнестойкости заполнения проёма</div>
+                <div class="result-value" id="fillingValue">—</div>
+                <div id="fillingDetail" class="inline-hint"></div>
+            </div>
+        </div>
+
+        <!-- Вкладка 3: разрывы -->
+        <div id="distancePane" class="tab-pane">
+            <div class="grid-2col">
+                <div>
+                    <div class="form-group">
+                        <label>Категория групп (тип зданий)</label>
+                        <select id="groupCat">
+                            <option value="resid">жилые / общественные / административные</option>
+                            <option value="indust">производственные / складские</option>
+                        </select>
+                    </div>
+                    <div class="coeff-group">
+                        <div style="font-weight: 600; margin-bottom: 12px;">📌 Параметры существующего здания</div>
+                        <div class="form-group">
+                            <label>Степень огнестойкости (существующее здание)</label>
+                            <select id="existingFR">
+                                <option value="I">I</option>
+                                <option value="II">II</option>
+                                <option value="III">III</option>
+                                <option value="IV">IV</option>
+                                <option value="V">V</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Класс конструктивной пожарной опасности (существующее)</label>
+                            <select id="existingCC">
+                                <option value="C0">C0</option>
+                                <option value="C1">C1</option>
+                                <option value="C2">C2</option>
+                                <option value="C3">C3</option>
+                            </select>
+                        </div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="existBlankWall">
+                            <label>🧱 Стены глухие (без оконных проёмов) – уменьшение ×0,8</label>
+                        </div>
+                    </div>
+                    <div class="coeff-group" style="margin-top: 16px;">
+                        <div style="font-weight: 600; margin-bottom: 12px;">📌 Параметры проектируемого здания</div>
+                        <div class="form-group">
+                            <label>Степень огнестойкости (проектируемое)</label>
+                            <select id="newFR">
+                                <option value="I">I</option>
+                                <option value="II">II</option>
+                                <option value="III">III</option>
+                                <option value="IV">IV</option>
+                                <option value="V">V</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Класс конструктивной пожарной опасности (проектируемое)</label>
+                            <select id="newCC">
+                                <option value="C0">C0</option>
+                                <option value="C1">C1</option>
+                                <option value="C2">C2</option>
+                                <option value="C3">C3</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="coeff-group">
+                        <div style="font-weight: 600; margin-bottom: 12px;">⚙️ Корректирующие коэффициенты (перемножаются)</div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="coeffAupt"> 
+                            <label>✅ АУПТ на обоих зданиях — уменьшение ×0,5</label>
+                        </div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="coeffTwoStoreyFrameV">
+                            <label>🏚️ Двухэтажное здание каркасно-щитовой конструкции V степени огнестойкости — увеличение ×1,2</label>
+                        </div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="coeffSeismicGeneral">
+                            <label>🌍 Район с сейсмичностью 9 и выше баллов — увеличение ×1,2</label>
+                        </div>
+                        <div class="inline-hint" id="auptHint" style="font-size:0.7rem; color:#4a6f8f;"></div>
+                        <div class="inline-hint" id="frameVHint" style="font-size:0.7rem; color:#b34e3a; margin-top: 4px;"></div>
+                        <div class="inline-hint" id="seismicCombiHint" style="font-size:0.7rem; color:#4a6f8f; margin-top: 8px;"></div>
+                    </div>
+                    <button id="calcDistanceBtn" style="margin-top: 24px;">Рассчитать противопожарное расстояние</button>
+                </div>
+            </div>
+            <div class="result-area" id="distanceResult">
+                <div>📏 Минимальное противопожарное расстояние (разрыв)</div>
+                <div class="result-value" id="distanceValue">—</div>
+                <div id="distanceDetail" class="inline-hint"></div>
+            </div>
+        </div>
+        <div class="footnote">Расчёт основан на ФЗ-123 (табл.23,24) и СП 4.13130 (табл.1). Корректирующие коэффициенты перемножаются.</div>
+    </div>
+</div>
+
+<script>
+    // ---------- 1. Противопожарные преграды (табл.23) ----------
+    function calcBarrier() {
+        const type = document.getElementById('barrierType').value;
+        const barrierClass = parseInt(document.getElementById('barrierClass').value);
+        let resultText = '';
+        let detail = '';
+
+        if (type === 'wall') {
+            if (barrierClass === 1) { resultText = 'REI 150'; detail = 'Тип заполнения проемов: 1; Тип тамбур-шлюза: 1'; }
+            else if (barrierClass === 2) { resultText = 'REI 45'; detail = 'Тип заполнения проемов: 2; Тип тамбур-шлюза: 2'; }
+            else { resultText = 'Не предусмотрено'; detail = 'Для стен допустимы только 1 и 2 типы'; }
+        } 
+        else if (type === 'partition') {
+            if (barrierClass === 1) { resultText = 'EI 45'; detail = 'Тип заполнения проемов: 2; Тип тамбур-шлюза: 1'; }
+            else if (barrierClass === 2) { resultText = 'EI 15'; detail = 'Тип заполнения проемов: 3; Тип тамбур-шлюза: 2'; }
+            else { resultText = 'Не предусмотрено'; detail = 'Для перегородок допустимы 1 и 2 типы'; }
+        }
+        else if (type === 'glazedPart') {
+            if (barrierClass === 1) { resultText = 'EIW 45'; detail = 'Тип заполнения проемов: 2; Тип тамбур-шлюза: 1'; }
+            else if (barrierClass === 2) { resultText = 'EIW 15'; detail = 'Тип заполнения проемов: 3; Тип тамбур-шлюза: 2'; }
+            else { resultText = 'Не предусмотрено'; detail = 'Для светопрозрачных перегородок допустимы 1 и 2 типы'; }
+        }
+        else if (type === 'floor') {
+            if (barrierClass === 1) { resultText = 'REI 150'; detail = 'Тип заполнения проемов: 1; Тип тамбур-шлюза: 1'; }
+            else if (barrierClass === 2) { resultText = 'REI 60'; detail = 'Тип заполнения проемов: 2; Тип тамбур-шлюза: 1'; }
+            else if (barrierClass === 3) { resultText = 'REI 45'; detail = 'Тип заполнения проемов: 2; Тип тамбур-шлюза: 1'; }
+            else if (barrierClass === 4) { resultText = 'REI 15'; detail = 'Тип заполнения проемов: 3; Тип тамбур-шлюза: 2'; }
+            else { resultText = 'Не предусмотрено'; detail = ''; }
+        }
+        document.getElementById('barrierValue').innerText = resultText;
+        document.getElementById('barrierDetail').innerText = detail;
+    }
+
+    // ---------- 2. Заполнение проемов (табл.24) ----------
+    function calcFilling() {
+        const filling = document.getElementById('fillingType').value;
+        const fillingClass = parseInt(document.getElementById('fillingClass').value);
+        const liftHeight = parseFloat(document.getElementById('liftHeight').value) || 0;
+        let result = '';
+        let note = '';
+
+        if (filling === 'door') {
+            if (fillingClass === 1) result = 'EI 60';
+            else if (fillingClass === 2) result = 'EI 30';
+            else if (fillingClass === 3) result = 'EI 15';
+        } 
+        else if (filling === 'doorGlazed') {
+            if (fillingClass === 1) result = 'EIW 60';
+            else if (fillingClass === 2) result = 'EIW 30';
+            else if (fillingClass === 3) result = 'EIW 15';
+        }
+        else if (filling === 'smokeDoor') {
+            if (fillingClass === 1) result = 'EIS 60';
+            else if (fillingClass === 2) result = 'EIS 30';
+            else if (fillingClass === 3) result = 'EIS 15';
+        }
+        else if (filling === 'smokeDoorGlazed') {
+            if (fillingClass === 1) result = 'EIWS 60';
+            else if (fillingClass === 2) result = 'EIWS 30';
+            else if (fillingClass === 3) result = 'EIWS 15';
+        }
+        else if (filling === 'curtainScreen') {
+            if (fillingClass === 1) result = 'EIWS 60';
+            else if (fillingClass === 2) result = 'EIWS 30';
+            else if (fillingClass === 3) result = 'EIWS 15';
+        }
+        else if (filling === 'liftDoor') {
+            if (fillingClass === 2) {
+                if (liftHeight > 28) result = 'EI 30';
+                else result = 'E 30';
+                note = `Высота здания: ${liftHeight} м → ${result}`;
+            } else {
+                result = 'Не применимо (только 2-й тип для лифтов)';
+            }
+        }
+        else if (filling === 'window') {
+            if (fillingClass === 1) result = 'E 60';
+            else if (fillingClass === 2) result = 'E 30';
+            else if (fillingClass === 3) result = 'E 15';
+        }
+        else if (filling === 'curtainFire') {
+            if (fillingClass === 1) result = 'EI 60';
+            else result = 'Только 1-й тип для занавесов';
+        }
+        if (!result) result = 'Не определено';
+        document.getElementById('fillingValue').innerText = result;
+        document.getElementById('fillingDetail').innerHTML = note || (result !== 'Не определено' ? `Тип заполнения ${fillingClass}` : '');
+    }
+
+    function toggleLiftHeight() {
+        const filling = document.getElementById('fillingType').value;
+        const group = document.getElementById('liftHeightGroup');
+        group.style.display = (filling === 'liftDoor') ? 'block' : 'none';
+    }
+
+    // ---------- 3. Противопожарные разрывы (исправленный коэффициент для двухэтажного каркасно-щитового V степени) ----------
+    function getDistanceBase() {
+        const groupType = document.getElementById('groupCat').value;
+        const existingFR = document.getElementById('existingFR').value;
+        const existingCC = document.getElementById('existingCC').value;
+        const newFR = document.getElementById('newFR').value;
+        const newCC = document.getElementById('newCC').value;
+
+        if (groupType === 'resid') {
+            const G1 = { cc: existingCC, fr: existingFR };
+            const G2 = { cc: newCC, fr: newFR };
+            if (G1.cc === 'C0' && (G1.fr === 'I' || G1.fr === 'II' || G1.fr === 'III')) {
+                if (G2.cc === 'C0' && (G2.fr === 'I' || G2.fr === 'II' || G2.fr === 'III')) return 6;
+                if (G2.cc === 'C1' && (G2.fr === 'II' || G2.fr === 'III')) return 8;
+                if ((G2.cc === 'C0' || G2.cc === 'C1') && G2.fr === 'IV') return 8;
+                if ((G2.cc === 'C2' || G2.cc === 'C3') && (G2.fr === 'IV' || G2.fr === 'V')) return 10;
+            }
+            if (G1.cc === 'C1' && (G1.fr === 'II' || G1.fr === 'III')) {
+                if (G2.cc === 'C0' && (G2.fr === 'I' || G2.fr === 'II' || G2.fr === 'III')) return 8;
+                if (G2.cc === 'C1' && (G2.fr === 'II' || G2.fr === 'III')) return 10;
+                if ((G2.cc === 'C0' || G2.cc === 'C1') && G2.fr === 'IV') return 10;
+                if ((G2.cc === 'C2' || G2.cc === 'C3') && (G2.fr === 'IV' || G2.fr === 'V')) return 12;
+            }
+            if ((G1.cc === 'C0' || G1.cc === 'C1') && G1.fr === 'IV') {
+                if (G2.cc === 'C0' && (G2.fr === 'I' || G2.fr === 'II' || G2.fr === 'III')) return 8;
+                if (G2.cc === 'C1' && (G2.fr === 'II' || G2.fr === 'III')) return 8;
+                if ((G2.cc === 'C0' || G2.cc === 'C1') && G2.fr === 'IV') return 10;
+                if ((G2.cc === 'C2' || G2.cc === 'C3') && (G2.fr === 'IV' || G2.fr === 'V')) return 12;
+            }
+            if ((G1.cc === 'C2' || G1.cc === 'C3') && (G1.fr === 'IV' || G1.fr === 'V')) {
+                if (G2.cc === 'C0' && (G2.fr === 'I' || G2.fr === 'II' || G2.fr === 'III')) return 10;
+                if (G2.cc === 'C1' && (G2.fr === 'II' || G2.fr === 'III')) return 12;
+                if ((G2.cc === 'C0' || G2.cc === 'C1') && G2.fr === 'IV') return 12;
+                if ((G2.cc === 'C2' || G2.cc === 'C3') && (G2.fr === 'IV' || G2.fr === 'V')) return 15;
+            }
+            return null;
+        } else {
+            const G3 = { cc: existingCC, fr: existingFR };
+            const G4 = { cc: newCC, fr: newFR };
+            if (G3.cc === 'C0' && (G3.fr === 'I' || G3.fr === 'II' || G3.fr === 'III')) {
+                if (G4.cc === 'C0' && (G4.fr === 'I' || G4.fr === 'II' || G4.fr === 'III')) return 10;
+                if (G4.cc === 'C1' && (G4.fr === 'II' || G4.fr === 'III')) return 12;
+                if ((G4.cc === 'C0' || G4.cc === 'C1') && G4.fr === 'IV') return 12;
+                if ((G4.cc === 'C2' || G4.cc === 'C3') && (G4.fr === 'IV' || G4.fr === 'V')) return 12;
+            }
+            if (G3.cc === 'C1' && (G3.fr === 'II' || G3.fr === 'III')) {
+                if (G4.cc === 'C0' && (G4.fr === 'I' || G4.fr === 'II' || G4.fr === 'III')) return 12;
+                if (G4.cc === 'C1' && (G4.fr === 'II' || G4.fr === 'III')) return 12;
+                if ((G4.cc === 'C0' || G4.cc === 'C1') && G4.fr === 'IV') return 12;
+                if ((G4.cc === 'C2' || G4.cc === 'C3') && (G4.fr === 'IV' || G4.fr === 'V')) return 12;
+            }
+            if ((G3.cc === 'C0' || G3.cc === 'C1') && G3.fr === 'IV') {
+                if (G4.cc === 'C0' && (G4.fr === 'I' || G4.fr === 'II' || G4.fr === 'III')) return 12;
+                if (G4.cc === 'C1' && (G4.fr === 'II' || G4.fr === 'III')) return 12;
+                if ((G4.cc === 'C0' || G4.cc === 'C1') && G4.fr === 'IV') return 12;
+                if ((G4.cc === 'C2' || G4.cc === 'C3') && (G4.fr === 'IV' || G4.fr === 'V')) return 15;
+            }
+            if ((G3.cc === 'C2' || G3.cc === 'C3') && (G3.fr === 'IV' || G3.fr === 'V')) {
+                if (G4.cc === 'C0' && (G4.fr === 'I' || G4.fr === 'II' || G4.fr === 'III')) return 15;
+                if (G4.cc === 'C1' && (G4.fr === 'II' || G4.fr === 'III')) return 15;
+                if ((G4.cc === 'C0' || G4.cc === 'C1') && G4.fr === 'IV') return 15;
+                if ((G4.cc === 'C2' || G4.cc === 'C3') && (G4.fr === 'IV' || G4.fr === 'V')) return 18;
+            }
+            return null;
+        }
+    }
+
+    function calcDistance() {
+        let baseDist = getDistanceBase();
+        if (baseDist === null) {
+            document.getElementById('distanceValue').innerText = 'Не допускается / нет данных';
+            document.getElementById('distanceDetail').innerHTML = 'Сочетание параметров групп не найдено в таблице 1 СП 4.13130';
+            return;
+        }
+        let K = 1;
+        const existingFR = document.getElementById('existingFR').value;
+        const existingCC = document.getElementById('existingCC').value;
+        const newFR = document.getElementById('newFR').value;
+        const newCC = document.getElementById('newCC').value;
+        const existBlank = document.getElementById('existBlankWall').checked;
+        const auptBoth = document.getElementById('coeffAupt').checked;
+        const twoStoreyFrameV = document.getElementById('coeffTwoStoreyFrameV').checked;
+        const seismicGeneral = document.getElementById('coeffSeismicGeneral').checked;
+        const groupType = document.getElementById('groupCat').value;
+
+        let appliedMessages = [];
+
+        // 1) Коэффициент 0,8: стены глухие, степень I-IV, C0/C1
+        if (existBlank && (existingFR === 'I' || existingFR === 'II' || existingFR === 'III' || existingFR === 'IV') && (existingCC === 'C0' || existingCC === 'C1')) {
+            K *= 0.8;
+            appliedMessages.push('×0,8 (глухие стены)');
+        }
+
+        // 2) Коэффициент 0,5: оба здания I/II, C0 и АУПТ
+        if (auptBoth && (existingFR === 'I' || existingFR === 'II') && (newFR === 'I' || newFR === 'II') && existingCC === 'C0' && newCC === 'C0') {
+            K *= 0.5;
+            appliedMessages.push('×0,5 (АУПТ, степень I/II, C0 у обоих)');
+        } else if (auptBoth) {
+            document.getElementById('auptHint').innerHTML = '⚠️ Коэффициент 0,5 не применён: оба здания должны иметь степень I или II, класс C0 и АУПТ.';
+            setTimeout(() => { document.getElementById('auptHint').innerHTML = ''; }, 4000);
+        }
+
+        // 3) Двухэтажное каркасно-щитовое V степени (исправлено: требуется V степень хотя бы у одного здания)
+        if (twoStoreyFrameV) {
+            if (existingFR === 'V' || newFR === 'V') {
+                K *= 1.2;
+                appliedMessages.push('×1,2 (двухэтажное каркасно-щитовое V степени)');
+                document.getElementById('frameVHint').innerHTML = '';
+            } else {
+                document.getElementById('frameVHint').innerHTML = '⚠️ Коэффициент не применён: требуется V степень огнестойкости хотя бы одного здания.';
+                setTimeout(() => { document.getElementById('frameVHint').innerHTML = ''; }, 4000);
+            }
+        } else {
+            document.getElementById('frameVHint').innerHTML = '';
+        }
+
+        // 4) Общее требование сейсмичности 9+ баллов (увеличение на 20% для всех групп)
+        if (seismicGeneral) {
+            K *= 1.2;
+            appliedMessages.push('×1,2 (сейсмичность ≥9 баллов, общее требование)');
+        }
+
+        // 5) Специальное условие для сейсмичности 9+: комбинация IV(C2/C3) и V степени
+        if (seismicGeneral) {
+            let combiCondition = false;
+            if (groupType === 'resid') {
+                const leftIsIV_C2C3 = (existingFR === 'IV' && (existingCC === 'C2' || existingCC === 'C3'));
+                const rightIsV = (newFR === 'V');
+                const leftIsV = (existingFR === 'V');
+                const rightIsIV_C2C3 = (newFR === 'IV' && (newCC === 'C2' || newCC === 'C3'));
+                if ((leftIsIV_C2C3 && rightIsV) || (leftIsV && rightIsIV_C2C3)) {
+                    combiCondition = true;
+                }
+            } else {
+                const leftIsIV_C2C3 = (existingFR === 'IV' && (existingCC === 'C2' || existingCC === 'C3'));
+                const rightIsV = (newFR === 'V');
+                const leftIsV = (existingFR === 'V');
+                const rightIsIV_C2C3 = (newFR === 'IV' && (newCC === 'C2' || newCC === 'C3'));
+                if ((leftIsIV_C2C3 && rightIsV) || (leftIsV && rightIsIV_C2C3)) {
+                    combiCondition = true;
+                }
+            }
+            if (combiCondition) {
+                K *= 1.2;
+                appliedMessages.push('×1,2 (комбинация IV(C2/C3) и V степени при сейсмичности ≥9)');
+                document.getElementById('seismicCombiHint').innerHTML = '✅ Применён дополнительный коэффициент 1,2 для пары IV(C2/C3) – V степени.';
+                setTimeout(() => { document.getElementById('seismicCombiHint').innerHTML = ''; }, 4000);
+            } else {
+                document.getElementById('seismicCombiHint').innerHTML = '';
+            }
+        } else {
+            document.getElementById('seismicCombiHint').innerHTML = '';
+        }
+
+        let finalDist = baseDist * K;
+        finalDist = Math.round(finalDist * 10) / 10;
+        document.getElementById('distanceValue').innerText = finalDist + ' м';
+        let msg = `Базовая дистанция: ${baseDist} м. Итоговый коэффициент: ${K.toFixed(2)}.`;
+        if (appliedMessages.length) msg += ' Применены: ' + appliedMessages.join(', ');
+        document.getElementById('distanceDetail').innerHTML = msg;
+    }
+
+    // инициализация вкладок и обработчиков
+    function initTabs() {
+        const btns = document.querySelectorAll('.tab-btn');
+        const panes = document.querySelectorAll('.tab-pane');
+        btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                btns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                panes.forEach(pane => pane.classList.remove('active'));
+                if (tabId === 'barrier') document.getElementById('barrierPane').classList.add('active');
+                else if (tabId === 'filling') document.getElementById('fillingPane').classList.add('active');
+                else if (tabId === 'distance') document.getElementById('distancePane').classList.add('active');
+            });
+        });
+    }
+
+    document.getElementById('calcBarrierBtn').addEventListener('click', calcBarrier);
+    document.getElementById('calcFillingBtn').addEventListener('click', calcFilling);
+    document.getElementById('calcDistanceBtn').addEventListener('click', calcDistance);
+    document.getElementById('fillingType').addEventListener('change', toggleLiftHeight);
+
+    window.addEventListener('DOMContentLoaded', () => {
+        initTabs();
+        calcBarrier();
+        calcFilling();
+        calcDistance();
+        toggleLiftHeight();
+    });
+</script>
+</body>
+</html>
